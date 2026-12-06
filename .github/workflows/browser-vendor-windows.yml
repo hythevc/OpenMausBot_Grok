@@ -3,6 +3,10 @@
 # before the normal package/release gates consume it.
 name: Windows browser vendor build
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   workflow_dispatch:
   pull_request:
@@ -18,6 +22,7 @@ permissions:
 
 jobs:
   build:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     name: Build reviewed Windows browser
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -48,6 +53,7 @@ jobs:
           retention-days: 14
 
   smoke:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     name: Cold-start and restart on Windows
     needs: build
     runs-on: windows-latest

@@ -1,5 +1,9 @@
 name: Shared terminal smoke
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   workflow_dispatch:
   push:
@@ -18,6 +22,7 @@ permissions:
 
 jobs:
   windows:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     name: Windows shared terminal
     runs-on: windows-latest
     timeout-minutes: 10

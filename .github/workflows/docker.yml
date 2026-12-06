@@ -1,5 +1,9 @@
 name: Docker image
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   # release.yml dispatches this on the tag it just published: a tag created
   # with the workflow token never fires push events on its own.
@@ -28,6 +32,7 @@ permissions:
 
 jobs:
   build-and-smoke:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     name: build image + boot smoke
     runs-on: ubuntu-latest
     timeout-minutes: 25
