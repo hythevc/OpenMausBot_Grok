@@ -1,5 +1,9 @@
 name: npm package
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   # release.yml dispatches this on the tag it just published: a tag created
   # with the workflow token never fires push events on its own.
@@ -7,6 +11,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - server/cli.ts
       - server/tunnel.ts
@@ -21,6 +26,7 @@ permissions:
 
 jobs:
   pack-and-prove:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     name: assemble, pack, run standalone
     runs-on: ubuntu-latest
     timeout-minutes: 20
