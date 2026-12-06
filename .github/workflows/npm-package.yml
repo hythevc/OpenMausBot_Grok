@@ -11,6 +11,7 @@ on:
   push:
     tags: ["v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - server/cli.ts
       - server/tunnel.ts

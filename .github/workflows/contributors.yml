@@ -38,7 +38,7 @@ jobs:
             enterprise:
               - 'enterprise/**'
       - name: CLA
-        if: github.event_name == 'issue_comment' || steps.changes.outputs.enterprise == 'true'
+        if: (github.event_name == 'issue_comment' || steps.changes.outputs.enterprise == 'true')
         uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
