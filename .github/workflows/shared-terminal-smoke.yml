@@ -1,5 +1,9 @@
 name: Shared terminal smoke
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 on:
   workflow_dispatch:
   push:
@@ -8,6 +12,7 @@ on:
       - server/shared-computers.e2e.test.ts
       - .github/workflows/shared-terminal-smoke.yml
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - electron/shared-computer-access*
       - server/shared-computers.e2e.test.ts
@@ -18,6 +23,7 @@ permissions:
 
 jobs:
   windows:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     name: Windows shared terminal
     runs-on: windows-latest
     timeout-minutes: 10
